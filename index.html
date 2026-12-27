@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dodos Springstunde</title>
-<meta name="claude:search" content="Parcoursplaner für Springstunden auf einem 20 x 40 m Reitplatz. Hindernisse setzen oder Parcours vorschlagen lassen, Abstände und Galoppsprünge prüfen, speichern und als A4-Blatt ausgeben. Warm gestaltet in Salbei, Sand und Leder.">
+<meta name="claude:search" content="Parcoursplaner für Springstunden auf einem Reitplatz in wählbarer Größe, von Anfänger bis Grand Prix. Hindernisse setzen oder Parcours vorschlagen lassen, Abstände und Galoppsprünge prüfen, speichern und als A4-Blatt ausgeben. Warm gestaltet in Salbei, Sand und Leder.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
 :root{--salbei:#6f8a6a;--tief:#2f4634;--sand:#f4ead7;--leder:#9a5427;--creme:#fffaf0;--text:#2a241d;--linie:#dccdad}
@@ -19,12 +19,12 @@ button.haupt{background:var(--leder);border-color:var(--leder);color:#fff}
 header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--tief);color:var(--creme);border-bottom:5px solid var(--leder)}
 header h1{font-size:clamp(20px,5.5vw,28px);line-height:1.1}header p{margin:0;font-size:13px;opacity:.85}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:1100px;margin:auto}
-@media(min-width:860px){main{grid-template-columns:auto minmax(0,1fr);align-items:start}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .karte{background:var(--creme);border:1px solid var(--linie);border-radius:18px;padding:12px}
 .zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .leise{font-size:14px;color:#6b5f4f;font-weight:500}
 #platzbox{text-align:center}
-#platz{height:min(74vh,880px);width:auto;max-width:100%;aspect-ratio:24/44;touch-action:none;user-select:none;-webkit-user-select:none}
+#platz{margin:auto;height:auto;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 #auswahl{border:2px solid var(--leder);border-radius:14px;padding:8px;margin-top:8px;text-align:left}
 nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 nav button{flex:none}nav button[aria-selected=true]{background:var(--tief);border-color:var(--tief);color:#fff}
@@ -47,7 +47,7 @@ label.f input,label.f select{width:150px}
 <body>
 <header>
 <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#f4ead7"/><path d="M14 40V26a12 12 0 0 1 24 0v14h-6V26a6 6 0 0 0-12 0v14z" fill="#9a5427"/><g fill="#f4ead7"><circle cx="17" cy="35" r="1.4"/><circle cx="17" cy="27" r="1.4"/><circle cx="35" cy="35" r="1.4"/><circle cx="35" cy="27" r="1.4"/></g><path d="M7 33h38M7 39h38" stroke="#2f4634" stroke-width="3" stroke-linecap="round"/></svg>
-<div><h1>Dodos Springstunde</h1><p>Parcours planen · Platz 20 × 40 m</p></div>
+<div><h1>Dodos Springstunde</h1><p id="mass">Parcours planen</p></div>
 </header>
 <main>
 <section class="karte" id="platzbox">
@@ -69,9 +69,11 @@ label.f input,label.f select{width:150px}
 
 <script id="kern">
 // ---------- Rechenkern (ohne Oberfläche) ----------
-const B=20,L=40,RAD=Math.PI/180;
+let B=20,L=40;const RAD=Math.PI/180;
+const setzePlatz=p=>{B=p.b;L=p.l};
+const HOCH={anf:40,e:70,a:90,l:110,m:125,s:140,gp:155};
 const TYP={cavaletti:{n:'Cavaletto',w:3,h:30},reihe:{n:'Trab-Cavaletti',w:3,h:20},kreuz:{n:'Kreuz',w:3,h:40},steil:{n:'Steilsprung',w:3,h:70},oxer:{n:'Oxer',w:3,h:70},kombi:{n:'Kombination',w:3,h:60},start:{n:'Startlinie',w:4,h:0},ziel:{n:'Ziellinie',w:4,h:0}};
-const STD={mass:{pferd:{gs:3.5,io:3.3,trab:1.3,f:1},G:{gs:3.25,io:3.05,trab:1.2,f:.9},M:{gs:3.0,io:2.8,trab:1.05,f:.75},K:{gs:2.75,io:2.55,trab:.95,f:.6}},max:{anf:50,e:85,a:105},radius:6,bestand:{staender:20,stangen:30,cavaletti:8}};
+const STD={mass:{pferd:{gs:3.5,io:3.3,trab:1.3,f:1},G:{gs:3.25,io:3.05,trab:1.2,f:.9},M:{gs:3.0,io:2.8,trab:1.05,f:.75},K:{gs:2.75,io:2.55,trab:.95,f:.6}},max:{anf:50,e:85,a:105,l:115,m:135,s:155,gp:160},radius:6,bestand:{staender:20,stangen:30,cavaletti:8}};
 const istSprung=o=>o.typ!=='start'&&o.typ!=='ziel';
 const vek=a=>[Math.sin(a*RAD),-Math.cos(a*RAD)];
 function tiefe(o,m){
@@ -152,8 +154,8 @@ function material(liste){
     if(o.typ==='cavaletti')plus(0,0,1);
     else if(o.typ==='reihe')plus(0,0,o.anz);
     else if(o.typ==='kreuz')plus(2,2,0);
-    else if(o.typ==='steil')plus(2,o.h>60?3:2,0);
-    else if(o.typ==='oxer')plus(4,4,0);
+    else if(o.typ==='steil')plus(2,o.h>110?4:o.h>60?3:2,0);
+    else if(o.typ==='oxer')plus(4,o.h>110?5:4,0);
     else if(o.typ==='kombi')plus(4,o.h>60?5:4,0);
   }
   return s;
@@ -174,11 +176,11 @@ function kreuztHindernis(st,alle,m){
 }
 function vorschlag(opt,cfg,zufall=Math.random){
   const m=cfg.mass[opt.pferd],R=cfg.radius,rnd=a=>a[Math.floor(zufall()*a.length)];
-  const hoehe=Math.round(Math.min(cfg.max[opt.niveau],{anf:40,e:70,a:90}[opt.niveau])*m.f/5)*5;
-  const arten={anf:['kreuz','kreuz','kreuz','cavaletti'],e:['steil','steil','kreuz','oxer'],a:['steil','steil','oxer','oxer']}[opt.niveau];
+  const hoehe=Math.round(Math.min(cfg.max[opt.niveau],HOCH[opt.niveau])*m.f/5)*5;
+  const arten={anf:['kreuz','kreuz','kreuz','cavaletti'],e:['steil','steil','kreuz','oxer']}[opt.niveau]||['steil','steil','oxer','oxer'];
   const distP={rhythmus:.4,wendungen:.12,distanzen:.75,handwechsel:.2}[opt.ziel];
-  const distN={rhythmus:[3,4,5],wendungen:[3,4],distanzen:opt.niveau==='anf'?[2,3,4]:[1,2,3,4],handwechsel:[3,4]}[opt.ziel];
-  const platz=()=>({x:4+zufall()*12,y:7+zufall()*26,a:rnd([0,0,180,180,25,335,155,205,45,315,135,225])});
+  const distN={rhythmus:[3,4,5],wendungen:[3,4],distanzen:opt.niveau==='anf'?[2,3,4]:[1,2,3,4,5],handwechsel:[3,4]}[opt.ziel];
+  const platz=()=>({x:4+zufall()*(B-8),y:7+zufall()*(L-14),a:rnd([0,0,180,180,25,335,155,205,45,315,135,225])});
   const neu=(typ,p)=>({typ,x:p.x,y:p.y,a:p.a,w:3,h:typ==='cavaletti'?Math.min(30,hoehe):hoehe,anz:4,gs:1});
   const Rv=Math.max(4.5,R*Math.min(1,m.gs/3.5));
   const stueck=(v,n)=>({...weg(enden(v,m).aus,enden(n,m).ein,Rv),von:v,nach:n});
@@ -190,7 +192,7 @@ function vorschlag(opt,cfg,zufall=Math.random){
         const i=s.length,vor=s[i-1];let ok=false;
         for(let v=0;v<80&&!ok;v++){
           let typ=rnd(arten),o;
-          if(opt.niveau==='a'&&i&&!s.some(x=>x.typ==='kombi')&&zufall()<(opt.ziel==='distanzen'?.25:.08))typ='kombi';
+          if(!['anf','e'].includes(opt.niveau)&&i&&!s.some(x=>x.typ==='kombi')&&zufall()<(opt.ziel==='distanzen'?.25:.08))typ='kombi';
           if(vor&&zufall()<distP&&v<30){
             o=neu(typ,{x:0,y:0,a:vor.a});const d=(rnd(distN)+1)*m.gs+(tiefe(vor,m)+tiefe(o,m))/2,[dx,dy]=vek(vor.a);o.x=vor.x+dx*d;o.y=vor.y+dy*d;
           }else o=neu(typ,platz());
@@ -199,7 +201,7 @@ function vorschlag(opt,cfg,zufall=Math.random){
           if(!passtBestand(material(test),cfg.bestand))continue;
           if(segs.some(x=>kreuztHindernis(x,[o],m)))continue;
           if(vor){const x=stueck(vor,o),dreh=x.li+x.re;
-            if(x.raus>.01||x.len>65||dreh>400||x.len<m.io*.9||(dreh>60&&x.len<3*m.gs)||bewerte(x.len,dreh,m).farbe!=='gruen'||kreuztHindernis(x,test,m))continue;
+            if(x.raus>.01||x.len>Math.max(65,L*1.7)||dreh>400||x.len<m.io*.9||(dreh>60&&x.len<3*m.gs)||bewerte(x.len,dreh,m).farbe!=='gruen'||kreuztHindernis(x,test,m))continue;
             segs.push(x)}
           s.push(o);ok=true;
         }
@@ -238,9 +240,10 @@ const zahl=x=>x.toFixed(1).replace('.',',');
 function mischCfg(c){const d=structuredClone(STD);if(!c)return d;for(const k in d.mass)Object.assign(d.mass[k],c.mass?.[k]);Object.assign(d.max,c.max);Object.assign(d.bestand,c.bestand);d.radius=c.radius||d.radius;return d}
 // Fremde Daten (Datei, Speicher) prüfen
 function sauber(p){
+  const zz=(v,d,a,b)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d,platz={b:zz(p?.platz?.b,20,15,60),l:zz(p?.platz?.l,40,20,90)},B=platz.b,L=platz.l;
   const z=(v,d,a,b)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
   return{id:String(p?.id||neuId()).replace(/[^a-z0-9]/gi,'')||neuId(),name:String(p?.name||'Neuer Parcours').slice(0,60),datum:/^\d{4}-\d\d-\d\d$/.test(p?.datum)?p.datum:new Date().toLocaleDateString('sv'),
-    pferd:STD.mass[p?.pferd]?p.pferd:'pferd',niveau:STD.max[p?.niveau]?p.niveau:'anf',eingang:{x:z(p?.eingang?.x,10,0,B),y:z(p?.eingang?.y,40,0,L)},
+    pferd:STD.mass[p?.pferd]?p.pferd:'pferd',niveau:STD.max[p?.niveau]?p.niveau:'anf',platz,eingang:{x:z(p?.eingang?.x,B/2,0,B),y:z(p?.eingang?.y,L,0,L)},
     liste:(Array.isArray(p?.liste)?p.liste:[]).filter(o=>TYP[o?.typ]).slice(0,60).map(o=>({typ:o.typ,x:z(o.x,10,0,B),y:z(o.y,20,0,L),a:z(o.a,0,-360,720),w:z(o.w,3,2,5),h:z(o.h,40,0,160),anz:Math.round(z(o.anz,4,2,8)),gs:Math.round(z(o.gs,1,0,3)),...(o.via?{via:{x:z(o.via.x,10,0,B),y:z(o.via.y,20,0,L)}}:{})}))};
 }
 let P=sauber(window.claude?.hot?.data?.P??lies('dodo.entwurf',null));
@@ -251,7 +254,28 @@ const masse=()=>cfg.mass[P.pferd];
 function melde(t){const e=$('meldung');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,4000)}
 const merke=()=>{hist.push(JSON.stringify(P));if(hist.length>80)hist.shift();zukunft=[]};
 function aendere(f){merke();f();alles()}
-function alles(){schreib('dodo.entwurf',P);zeichne();auswahl();panel();$('undo').disabled=!hist.length;$('redo').disabled=!zukunft.length}
+// Zeichen und Griffe auf großen Plätzen mitwachsen lassen
+const groesse=()=>Math.max(1,Math.max(B+4,(L+4)*.55)/24);
+function passeAn(){
+  setzePlatz(P.platz);
+  for(const id of ['platz','fplatz'])$(id).setAttribute('viewBox',`-2 -2 ${B+4} ${L+4}`);
+  $('platz').style.aspectRatio=`${B+4}/${L+4}`;$('platz').style.width=`min(100%, calc(74vh * ${(B+4)/(L+4)}))`;
+  $('mass').textContent=`Parcours planen · Platz ${B} × ${L} m`;
+}
+function aenderePlatz(b,l){
+  aendere(()=>{
+    b=klemm(Math.round(b),15,60);l=klemm(Math.round(l),20,90);const e=P.eingang,alt=P.platz;
+    P.eingang={x:e.x>=alt.b?b:e.x<=0?0:klemm(e.x,1.5,b-1.5),y:e.y>=alt.l?l:e.y<=0?0:klemm(e.y,1.5,l-1.5)};
+    for(const o of P.liste){o.x=klemm(o.x,1,b-1);o.y=klemm(o.y,1,l-1);if(o.via)o.via={x:klemm(o.via.x,.8,b-.8),y:klemm(o.via.y,.8,l-.8)}}
+    P.platz={b,l};
+  });
+}
+function aendereNiveau(v){
+  aendere(()=>{P.niveau=v;const h=Math.round(Math.min(cfg.max[v],HOCH[v])*masse().f/5)*5;
+    for(const o of P.liste)if(['kreuz','steil','oxer','kombi'].includes(o.typ))o.h=o.typ==='kreuz'?Math.min(h,60):h});
+  opt.niveau=v;
+}
+function alles(){passeAn();schreib('dodo.entwurf',P);zeichne();auswahl();panel();$('undo').disabled=!hist.length;$('redo').disabled=!zukunft.length}
 
 // ---------- Zeichnen (nur SVG-Attribute, damit der Bildexport gleich aussieht) ----------
 const FARBE={gruen:'#2e7d32',gelb:'#c98a00',rot:'#c62828'};
@@ -272,10 +296,13 @@ function hindernis(o,m){
 }
 function bild(s){
   const m=masse(),st=strecken(P.liste,m,cfg.radius);
-  let g=`<rect x="-2" y="-2" width="24" height="44" fill="#fffaf0"/><rect x="0" y="0" width="${B}" height="${L}" fill="#ecd9ae" stroke="#7a3f1c" stroke-width=".25"/>`;
+  let g=`<rect x="-2" y="-2" width="${B+4}" height="${L+4}" fill="#fffaf0"/><rect x="0" y="0" width="${B}" height="${L}" fill="#ecd9ae" stroke="#7a3f1c" stroke-width=".25"/>`;
   for(let x=1;x<B;x++)g+=li(x,0,x,L,'#c9ae75',x%5?.025:.07);
   for(let y=1;y<L;y++)g+=li(0,y,B,y,'#c9ae75',y%5?.025:.07);
-  for(const [n,x,y] of [['A',10,41],['K',-1,34],['E',-1,20],['H',-1,6],['C',10,-1],['M',21,6],['B',21,20],['F',21,34]])g+=`<circle cx="${x}" cy="${y}" r=".75" fill="#2f4634"/>`+tx(x,y,n,.95,'#fff');
+  const k=groesse(),bahn=[['A',B/2,L+1],['C',B/2,-1],['E',-1,L/2],['B',B+1,L/2]];
+  if(B===20&&(L===40||L===60))bahn.push(['K',-1,L-6],['H',-1,6],['M',B+1,6],['F',B+1,L-6]);
+  if(B===20&&L===60)bahn.push(['V',-1,42],['S',-1,18],['R',B+1,18],['P',B+1,42]);
+  for(const [n,x,y] of bahn)g+=`<circle cx="${x}" cy="${y}" r=".75" fill="#2f4634"/>`+tx(x,y,n,.95,'#fff');
   const e=P.eingang,quer=e.y<=0||e.y>=L;
   g+=`<g data-eingang="1" style="cursor:grab"><rect x="${e.x-(quer?1.5:.5)}" y="${e.y-(quer?.5:1.5)}" width="${quer?3:1}" height="${quer?1:3}" rx=".2" fill="#6f8a6a"/>${tx(e.x,e.y,'Tor',.6,'#fff',quer?'':`transform="rotate(-90 ${e.x} ${e.y})"`)}</g>`;
   st.forEach(x=>{g+=`<polyline points="${x.pts.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join(' ')}" fill="none" stroke="${x.raus>.5?'#c62828':'#2f4634'}" stroke-width=".16" stroke-dasharray=".55 .35" opacity=".85"/>`});
@@ -287,15 +314,15 @@ function bild(s){
     g+='</g>';
     const [dx,dy]=vek(o.a),qx=-dy,qy=dx;
     const lx=o.x+qx*(o.w/2+.9),ly=o.y+qy*(o.w/2+.9);
-    if(spr){nr++;g+=`<g data-i="${i}"><circle cx="${lx}" cy="${ly}" r=".65" fill="#9a5427" stroke="#fff" stroke-width=".1"/>${tx(lx,ly,nr,.8,'#fff')}</g>`}
+    if(spr){nr++;g+=`<g data-i="${i}" transform="translate(${lx} ${ly}) scale(${k}) translate(${-lx} ${-ly})"><circle cx="${lx}" cy="${ly}" r=".65" fill="#9a5427" stroke="#fff" stroke-width=".1"/>${tx(lx,ly,nr,.8,'#fff')}</g>`}
     else g+=tx(o.x+qx*(o.w/2+1.5),o.y+qy*(o.w/2+1.5),o.typ==='start'?'Start':'Ziel',.7,'#2a241d','data-i="'+i+'"');
-    if(i===s){const hx=o.x+dx*(t/2+3),hy=o.y+dy*(t/2+3);g+=li(o.x+dx*(t/2+1.5),o.y+dy*(t/2+1.5),hx,hy,'#9a5427',.12)+`<g data-dreh="${i}" style="cursor:grab"><circle cx="${hx}" cy="${hy}" r=".9" fill="#fff" stroke="#9a5427" stroke-width=".18"/>${tx(hx,hy,'⟳',1.2,'#9a5427')}</g>`}
+    if(i===s){const hx=o.x+dx*(t/2+3*k),hy=o.y+dy*(t/2+3*k);g+=li(o.x+dx*(t/2+1.5),o.y+dy*(t/2+1.5),hx,hy,'#9a5427',.12)+`<g data-dreh="${i}" style="cursor:grab" transform="translate(${hx} ${hy}) scale(${k}) translate(${-hx} ${-hy})"><circle cx="${hx}" cy="${hy}" r=".9" fill="#fff" stroke="#9a5427" stroke-width=".18"/>${tx(hx,hy,'⟳',1.2,'#9a5427')}</g>`}
   });
   st.forEach(x=>{
     const p=x.von.via||x.pts[Math.floor(x.pts.length/2)],vi=P.liste.indexOf(x.von);
-    g+=`<g data-via="${vi}" style="cursor:grab"><circle cx="${p.x}" cy="${p.y}" r=".8" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r=".28" fill="${x.von.via?'#2f4634':'#fff'}" stroke="#2f4634" stroke-width=".1"/></g>`;
+    g+=`<g data-via="${vi}" style="cursor:grab" transform="translate(${p.x} ${p.y}) scale(${k}) translate(${-p.x} ${-p.y})"><circle cx="${p.x}" cy="${p.y}" r=".8" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r=".28" fill="${x.von.via?'#2f4634':'#fff'}" stroke="#2f4634" stroke-width=".1"/></g>`;
     if(istSprung(x.von)&&istSprung(x.nach)){const b=bewerte(x.len,x.li+x.re,m),q=x.pts[Math.floor(x.pts.length*.32)];
-      g+=`<g pointer-events="none"><rect x="${q.x-1.25}" y="${q.y-.55}" width="2.5" height="1.1" rx=".5" fill="${FARBE[b.farbe]}"/>${tx(q.x,q.y,zahl(x.len)+' m',.68,'#fff')}</g>`}
+      g+=`<g pointer-events="none" transform="translate(${q.x} ${q.y}) scale(${k}) translate(${-q.x} ${-q.y})"><rect x="${q.x-1.25}" y="${q.y-.55}" width="2.5" height="1.1" rx=".5" fill="${FARBE[b.farbe]}"/>${tx(q.x,q.y,zahl(x.len)+' m',.68,'#fff')}</g>`}
   });
   return g;
 }
@@ -354,7 +381,8 @@ $('leeren').onclick=()=>{aendere(()=>{P.liste=[];sel=-1});melde('Platz geleert. 
 // ---------- Reiter ----------
 const TABS={bauen:'Bauen',vorschlag:'Vorschlag',abstand:'Abstände',material:'Material',speichern:'Speichern',werte:'Einstellungen'};
 const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${n}</option>`).join('');
-const PFERDE={pferd:'Pferd',G:'Pony groß (bis 1,48)',M:'Pony mittel (bis 1,27)',K:'Pony klein (bis 1,07)'},NIV={anf:'Anfänger',e:'E',a:'A'};
+const PFERDE={pferd:'Pferd',G:'Pony groß (bis 1,48)',M:'Pony mittel (bis 1,27)',K:'Pony klein (bis 1,07)'},NIV={anf:'Anfänger',e:'E',a:'A',l:'L',m:'M',s:'S',gp:'Grand Prix'};
+const PLAETZE={'20x40':'20 × 40 m','20x60':'20 × 60 m','30x60':'30 × 60 m','40x60':'40 × 60 m','40x80':'40 × 80 m','60x80':'60 × 80 m',eigen:'Eigene Maße'};
 const ZIELE={rhythmus:'Rhythmus',wendungen:'Wendungen',distanzen:'Distanzen',handwechsel:'Handwechsel'};
 const feld=(n,id,v,x='step="0.05"')=>`<label class="f">${n}<input type="number" inputmode="decimal" id="${id}" value="${v}" ${x}></label>`;
 function pruef(){
@@ -372,11 +400,11 @@ function panel(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${n}</button>`).join('');
   const {h,mat}=pruef(),warn=h.map(t=>`<div class="warn">${esc(t)}</div>`).join('');let c='';
   if(tab==='bauen')c=`<label class="f">Für<select id="pferd">${opts(PFERDE,P.pferd)}</select></label><label class="f">Niveau<select id="niveau">${opts(NIV,P.niveau)}</select></label><h3>Hindernis hinzufügen</h3><div class="palette">${Object.entries(TYP).map(([k,t])=>`<button data-neu="${k}">＋ ${t.n}</button>`).join('')}</div><p class="leise">Ziehen zum Verschieben, ⟳-Griff zum Drehen. Den weißen Punkt auf dem Reitweg ziehen, um die Wendung zu ändern.</p>${warn}`;
-  if(tab==='vorschlag')c=`<label class="f">Niveau<select id="o-niveau">${opts(NIV,opt.niveau)}</select></label><label class="f">Für<select id="o-pferd">${opts(PFERDE,opt.pferd)}</select></label>${feld('Anzahl Sprünge','o-anzahl',opt.anzahl,'min="3" max="12" step="1"')}<label class="f">Übungsziel<select id="o-ziel">${opts(ZIELE,opt.ziel)}</select></label><button class="haupt" id="los" style="width:100%">✨ Neuer Vorschlag</button><p class="leise">Danach kannst du alles frei verändern. „Zurück“ holt den alten Parcours wieder.</p>${warn}`;
+  if(tab==='vorschlag')c=`<label class="f">Niveau<select id="o-niveau">${opts(NIV,opt.niveau)}</select></label><label class="f">Für<select id="o-pferd">${opts(PFERDE,opt.pferd)}</select></label>${feld('Anzahl Sprünge','o-anzahl',opt.anzahl,'min="3" max="15" step="1"')}<label class="f">Übungsziel<select id="o-ziel">${opts(ZIELE,opt.ziel)}</select></label><button class="haupt" id="los" style="width:100%">✨ Neuer Vorschlag</button><p class="leise">Danach kannst du alles frei verändern. „Zurück“ holt den alten Parcours wieder.</p>${warn}`;
   if(tab==='abstand'){const z=zeilen();c=(z.length?z.map(x=>`<div class="dist"><span class="ampel" style="background:${FARBE[x.farbe]}"></span><div><b>Sprung ${x.a} → ${x.b}: ${zahl(x.len)} m</b><div class="leise">${esc(x.text)}${x.ideal?' (ideal '+zahl(x.ideal)+' m)':''}</div></div></div>`).join(''):'<p>Setze mindestens zwei Sprünge, dann stehen hier die Abstände.</p>')+`<p class="leise">Richtwerte entlang des Reitwegs. Bitte vor Ort abschreiten und prüfen.</p>${warn}`}
   if(tab==='material')c=`<h3>Dieser Parcours braucht</h3><p>${mat.staender} Ständer · ${mat.stangen} Stangen · ${mat.cavaletti} Cavaletti</p><h3>Dein Bestand</h3>${feld('Ständer','b-staender',cfg.bestand.staender,'min="0" step="1"')}${feld('Stangen','b-stangen',cfg.bestand.stangen,'min="0" step="1"')}${feld('Cavaletti','b-cavaletti',cfg.bestand.cavaletti,'min="0" step="1"')}${warn}`;
   if(tab==='speichern')c=`<label class="f">Name<input id="name" value="${esc(P.name)}" maxlength="60"></label><label class="f">Datum<input type="date" id="datum" value="${P.datum}"></label><div class="zeile"><button class="haupt" id="sichern">Speichern</button><button id="kopie">Als Kopie speichern</button></div><h3>Meine Parcours</h3>${gespeichert.length?'<input id="suche" placeholder="Suchen …" style="width:100%">':'<p class="leise">Noch nichts gespeichert.</p>'}<div id="treffer"></div><h3>Teilen und drucken</h3><div class="zeile"><button id="pdf">🖨 A4-Blatt (PDF)</button><button id="png">🖼 Bild</button><button id="datei">⬇ Datei</button><button id="text">Text kopieren</button></div><label class="f">Datei laden<input type="file" id="import" accept=".json,application/json"></label><p class="leise">${db?'Parcours werden online gespeichert.':'Parcours werden nur auf diesem Gerät gespeichert. Zur Sicherheit zusätzlich als Datei ablegen.'}</p>`;
-  if(tab==='werte')c=`<div class="warn">Alle Werte sind Richtwerte. Bitte als Reitlehrerin vor Ort prüfen.</div>${Object.entries(PFERDE).map(([k,n])=>`<h3>${n}</h3>${feld('Galoppsprung (m)',`m-${k}-gs`,cfg.mass[k].gs)}${feld('In-Out (m)',`m-${k}-io`,cfg.mass[k].io)}${feld('Trab-Cavaletti (m)',`m-${k}-trab`,cfg.mass[k].trab)}`).join('')}<h3>Höchste Höhe beim Pferd (cm)</h3>${Object.entries(NIV).map(([k,n])=>feld(n,'h-'+k,cfg.max[k],'step="5"')).join('')}<h3>Wendungen</h3>${feld('Kleinster Radius (m)','radius',cfg.radius,'min="4" max="10" step="0.5"')}<button id="std">Startwerte wiederherstellen</button>`;
+  if(tab==='werte')c=`<div class="warn">Alle Werte sind Richtwerte. Bitte als Reitlehrerin vor Ort prüfen.</div><h3>Reitplatz</h3><label class="f">Größe<select id="p-wahl">${opts(PLAETZE,PLAETZE[P.platz.b+'x'+P.platz.l]?P.platz.b+'x'+P.platz.l:'eigen')}</select></label>${feld('Breite (m)','p-b',P.platz.b,'min="15" max="60" step="1"')}${feld('Länge (m)','p-l',P.platz.l,'min="20" max="90" step="1"')}<h3>Schwierigkeit</h3><label class="f">Klasse<select id="niveau">${opts(NIV,P.niveau)}</select></label><p class="leise">Beim Wechsel werden die Sprunghöhen angepasst.</p>${Object.entries(PFERDE).map(([k,n])=>`<h3>${n}</h3>${feld('Galoppsprung (m)',`m-${k}-gs`,cfg.mass[k].gs)}${feld('In-Out (m)',`m-${k}-io`,cfg.mass[k].io)}${feld('Trab-Cavaletti (m)',`m-${k}-trab`,cfg.mass[k].trab)}`).join('')}<h3>Höchste Höhe beim Pferd (cm)</h3>${Object.entries(NIV).map(([k,n])=>feld(n,'h-'+k,cfg.max[k],'step="5"')).join('')}<h3>Wendungen</h3>${feld('Kleinster Radius (m)','radius',cfg.radius,'min="4" max="10" step="0.5"')}<button id="std">Startwerte wiederherstellen</button>`;
   $('inhalt').innerHTML=c;
   if(tab==='speichern')treffer('');
 }
@@ -423,7 +451,7 @@ function frido(){
   const rot=zeilen().filter(z=>z.farbe==='rot'),maengel=[...h,...rot.map(z=>`Sprung ${z.a} → ${z.b}: Abstand passt nicht (${zahl(z.len)} m).`)];
   $('fplatz').innerHTML=bild(-1)+`<ellipse id="schatten" rx="1.6" ry=".35" fill="#0004"/><g id="hund">${DACKEL}</g>`;
   $('urteil').textContent='Frido prüft den Parcours …';$('fzu').textContent='Überspringen';$('frido').hidden=false;
-  const dauer=matchMedia('(prefers-reduced-motion:reduce)').matches?0:klemm(gesamt*65,3500,11000);
+  const dauer=matchMedia('(prefers-reduced-motion:reduce)').matches?0:klemm(gesamt*65,3500,14000);
   let start=null,i=0,blick=1;cancelAnimationFrame(lauf);
   const fertig=()=>{
     cancelAnimationFrame(lauf);$('fzu').textContent='Schließen';
@@ -436,7 +464,7 @@ function frido(){
     let hoch=0,neig=0;for(const j of spruenge){const u=(w-j.w)/j.r;if(Math.abs(u)<1){hoch=Math.cos(u*Math.PI/2)*j.r;neig=u*22}}
     const trippel=hoch?0:Math.abs(Math.sin(w*3))*.18;
     $('schatten').setAttribute('cx',x);$('schatten').setAttribute('cy',y+.9);
-    $('hund').setAttribute('transform',`translate(${x} ${y-hoch-trippel}) scale(${blick*(1+hoch*.12)} ${1+hoch*.12}) rotate(${neig})`);
+    $('hund').setAttribute('transform',`translate(${x} ${y-hoch-trippel}) scale(${blick*(1+hoch*.12)*groesse()} ${(1+hoch*.12)*groesse()}) rotate(${neig})`);
   };
   setze(0);$('fzu').onclick=()=>{if($('fzu').textContent==='Schließen')$('frido').hidden=true;else{setze(1);fertig()}};
   if(!dauer){setze(1);return fertig()}
@@ -450,12 +478,12 @@ async function gib(name,blob){
   try{await dl.save({filename:name,data:blob})}catch(e){melde('Nicht gespeichert: '+(e?.message||'abgebrochen'))}
 }
 const dateiname=()=>P.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Parcours';
-function platzBild(){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 24 44" width="960" height="1760">${bild(-1)}</svg>`)})}
+function platzBild(){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${B+4} ${L+4}" width="${(B+4)*24}" height="${(L+4)*24}">${bild(-1)}</svg>`)})}
 async function blatt(){
   const img=await platzBild(),c=document.createElement('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#2f4634';g.font='700 46px Georgia';g.fillText('Dodos Springstunde',60,80);
-  g.fillStyle='#2a241d';g.font='700 28px Arial';g.fillText(`${P.name} · ${P.datum.split('-').reverse().join('.')} · ${NIV[P.niveau]} · ${PFERDE[P.pferd]}`,60,125,1120);
-  g.drawImage(img,40,150,840,1540);
+  g.fillStyle='#2a241d';g.font='700 28px Arial';g.fillText(`${P.name} · ${P.datum.split('-').reverse().join('.')} · ${NIV[P.niveau]} · ${PFERDE[P.pferd]} · ${B} × ${L} m`,60,125,1120);
+  const f=Math.min(840/img.width,1540/img.height);g.drawImage(img,40,150,img.width*f,img.height*f);
   let y=185;const zeile=(t,fett,f='#2a241d')=>{g.fillStyle=f;g.font=(fett?'700 ':'')+'21px Arial';g.fillText(t,905,y,305);y+=29};
   const {s,mat}=pruef();
   zeile('Sprünge und Höhen',1);s.forEach((o,i)=>zeile(`${i+1}  ${TYP[o.typ].n}, ${o.h} cm`));
@@ -472,8 +500,11 @@ $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;if(t==='vorschlag'&
 $('inhalt').addEventListener('input',e=>{if(e.target.id==='suche')treffer(e.target.value)});
 $('inhalt').addEventListener('change',async e=>{
   const id=e.target.id,v=e.target.value,n=parseFloat(String(v).replace(',','.'));
-  if(id==='pferd'||id==='niveau')aendere(()=>{const alt=masse().f;P[id]=v;if(id==='pferd')P.liste.forEach(o=>{if(istSprung(o))o.h=Math.round(o.h/alt*masse().f/5)*5})});
-  else if(id==='o-anzahl')opt.anzahl=Math.round(klemm(n||6,3,12));
+  if(id==='niveau')aendereNiveau(v);
+  else if(id==='p-wahl'){if(v!=='eigen')aenderePlatz(...v.split('x').map(Number))}
+  else if(id==='p-b'||id==='p-l'){if(n>0)aenderePlatz(id==='p-b'?n:P.platz.b,id==='p-l'?n:P.platz.l);else panel()}
+  else if(id==='pferd')aendere(()=>{const alt=masse().f;P[id]=v;if(id==='pferd')P.liste.forEach(o=>{if(istSprung(o))o.h=Math.round(o.h/alt*masse().f/5)*5})});
+  else if(id==='o-anzahl')opt.anzahl=Math.round(klemm(n||6,3,15));
   else if(id.startsWith('o-'))opt[id.slice(2)]=v;
   else if(id==='name'){merke();P.name=v.slice(0,60)||'Neuer Parcours';schreib('dodo.entwurf',P)}
   else if(id==='datum'&&v){merke();P.datum=v;schreib('dodo.entwurf',P)}
@@ -491,16 +522,16 @@ $('inhalt').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.neu){
     if((d.neu==='start'||d.neu==='ziel')&&P.liste.some(o=>o.typ===d.neu)){sel=P.liste.findIndex(o=>o.typ===d.neu);zeichne();auswahl();return melde('Die gibt es schon.')}
-    let pos={x:10,y:20};
-    suche:for(const y of [30,22,14,7,26,18,34,11])for(const x of [5,15,10])if(P.liste.every(o=>Math.hypot(o.x-x,o.y-y)>5)){pos={x,y};break suche}
+    let pos={x:B/2,y:L/2};
+    suche:for(const y of [.75,.55,.35,.18,.65,.45,.85,.28].map(f=>f*L))for(const x of [B/4,3*B/4,B/2])if(P.liste.every(o=>Math.hypot(o.x-x,o.y-y)>5)){pos={x,y};break suche}
     aendere(()=>{P.liste.push({typ:d.neu,...pos,a:0,w:3,h:Math.round(Math.min(TYP[d.neu].h,cfg.max[P.niveau])*masse().f/5)*5,anz:4,gs:1});sel=P.liste.length-1});
     $('platz').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   if(t.id==='los'){
     t.disabled=true;t.textContent='Ich suche einen Parcours …';
-    setTimeout(()=>{const r=vorschlag(opt,cfg);
+    setTimeout(()=>{setzePlatz(P.platz);const r=vorschlag(opt,cfg);
       if(!r){panel();return melde('Kein Parcours möglich. Prüfe Bestand und Einstellungen.')}
-      aendere(()=>{P.liste=r.liste;P.pferd=opt.pferd;P.niveau=opt.niveau;P.id=neuId();P.name=`${ZIELE[opt.ziel]} ${NIV[opt.niveau]}`;sel=-1});
+      aendere(()=>{P.liste=r.liste;P.eingang={x:klemm(P.eingang.x,0,B),y:klemm(P.eingang.y,0,L)};P.pferd=opt.pferd;P.niveau=opt.niveau;P.id=neuId();P.name=`${ZIELE[opt.ziel]} ${NIV[opt.niveau]}`;sel=-1});
       melde(r.anzahl<opt.anzahl?`Nur ${r.anzahl} Sprünge passen mit Platz und Material.`:r.beideHaende?'Neuer Parcours steht.':'Neuer Parcours steht, aber nur auf einer Hand.');
       $('platz').scrollIntoView({behavior:'smooth',block:'nearest'});
     },50);
