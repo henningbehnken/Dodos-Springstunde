@@ -38,6 +38,10 @@ label.f input,label.f select{width:150px}
 #bildschau{position:fixed;inset:0;background:#000c;z-index:8;overflow:auto;padding:16px;text-align:center}
 #bildschau img{max-width:100%;background:#fff;display:block;margin:12px auto}
 [hidden]{display:none!important}
+#frido{position:fixed;inset:0;z-index:10;background:#2a241dd9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+#fplatz{height:min(68vh,760px);max-width:100%;border-radius:14px}
+#urteil{background:#fffaf0;border:3px solid #9a5427;border-radius:18px;padding:10px 18px;text-align:center;max-width:92vw;font-weight:800}
+#urteil b{font:700 26px Fraunces,Georgia,serif;display:block;color:#2f4634}
 </style>
 </head>
 <body>
@@ -60,6 +64,8 @@ label.f input,label.f select{width:150px}
 </main>
 <div id="meldung" hidden role="status"></div>
 <div id="bildschau" hidden><button id="zu">Schließen</button><p style="color:#fff">Bild lange drücken oder rechts anklicken, um es zu sichern.</p><img id="bild" alt="Parcoursblatt"></div>
+
+<div id="frido" hidden role="dialog" aria-label="Frido prüft den Parcours"><svg id="fplatz" viewBox="-2 -2 24 44"></svg><div id="urteil" role="status"></div><button id="fzu">Überspringen</button></div>
 
 <script id="kern">
 // ---------- Rechenkern (ohne Oberfläche) ----------
@@ -382,10 +388,62 @@ function setzeCfg(){schreib('dodo.cfg',cfg);db?.doc('config/main').set(cfg).catc
 async function sichern(p){
   const i=gespeichert.findIndex(x=>x.id===p.id),k=structuredClone(p);i<0?gespeichert.push(k):gespeichert[i]=k;
   const lokal=schreib('dodo.liste',gespeichert);
+  frido();
   if(db){try{await db.doc('parcours/'+k.id).set(k);melde('Gespeichert.')}catch{melde(lokal?'Nur auf diesem Gerät gespeichert.':'Speichern fehlgeschlagen. Bitte als Datei sichern.')}}
   else melde(lokal?'Auf diesem Gerät gespeichert.':'Speichern geht hier nicht. Bitte als Datei sichern.');
   panel();
 }
+// ---------- Frido, der Prüfdackel ----------
+const DACKEL=`<g stroke="#4a2410" stroke-width=".08" stroke-linejoin="round">
+<path d="M-1.7 -.2Q-2.5 -.5 -2.4 -1.3Q-2.1 -.6 -1.5 -.55Z" fill="#8a4a20"/>
+<g fill="#7a3f1c"><rect x="-1.5" y=".2" width=".35" height=".75" rx=".15"/><rect x="-.95" y=".25" width=".35" height=".7" rx=".15"/><rect x=".6" y=".25" width=".35" height=".7" rx=".15"/><rect x="1.15" y=".2" width=".35" height=".75" rx=".15"/></g>
+<rect x="-1.75" y="-.65" width="3.4" height="1.15" rx=".57" fill="#a75b26"/>
+<path d="M.9 -.35L1.35 -1.3L2 -.9L1.6 0Z" fill="#a75b26"/>
+<circle cx="1.75" cy="-1.25" r=".58" fill="#a75b26"/><path d="M2 -1.45Q3.1 -1.25 3 -.9Q2.5 -.7 2 -.85Z" fill="#c4783a"/>
+<circle cx="3" cy="-1.02" r=".16" fill="#2a1509"/><circle cx="1.95" cy="-1.42" r=".11" fill="#2a1509"/>
+<path d="M1.55 -1.7Q.8 -1.6 1.05 -.6Q1.35 -.3 1.65 -.8Q1.85 -1.4 1.55 -1.7Z" fill="#6b3416"/>
+<path d="M1.05 -.45L1.7 -.3" stroke="#2f4634" stroke-width=".22" fill="none"/></g>`;
+let lauf=0;
+function frido(){
+  const m=masse(),{st,h,s}=pruef();if(!s.length)return;
+  const pts=st.flatMap(x=>x.pts);
+  // Anlauf und Auslauf, auch ohne Start- und Ziellinie
+  const [ax,ay]=vek(s[0].a),[ex,ey]=vek(s.at(-1).a),e1=enden(s[0],m).ein,e2=enden(s.at(-1),m).aus;
+  if(!P.liste.some(o=>o.typ==='start'))pts.unshift(...gerade({x:e1.x-ax*4,y:e1.y-ay*4},e1));
+  if(!P.liste.some(o=>o.typ==='ziel'))pts.push(...gerade(e2,{x:e2.x+ex*4,y:e2.y+ey*4}));
+  const weit=[0];for(let i=1;i<pts.length;i++)weit[i]=weit[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  const gesamt=weit.at(-1);
+  // Stellen auf dem Weg, an denen gesprungen wird
+  let ab=0;const spruenge=s.flatMap(o=>{
+    const [dx,dy]=vek(o.a),n=o.typ==='reihe'?o.anz:o.typ==='kombi'?2:1,t=tiefe(o,m);
+    return Array.from({length:n},(_,k)=>{const v=n>1?-t/2+t*k/(n-1):0,x=o.x+dx*v,y=o.y+dy*v;let best=ab,d=1e9;
+      for(let i=ab;i<pts.length;i++){const q=Math.hypot(pts[i].x-x,pts[i].y-y);if(q<d){d=q;best=i}if(d<.5&&q>2)break}
+      ab=best;return{w:weit[best],r:o.typ==='reihe'?m.trab/2:1.8}});
+  });
+  const rot=zeilen().filter(z=>z.farbe==='rot'),maengel=[...h,...rot.map(z=>`Sprung ${z.a} → ${z.b}: Abstand passt nicht (${zahl(z.len)} m).`)];
+  $('fplatz').innerHTML=bild(-1)+`<ellipse id="schatten" rx="1.6" ry=".35" fill="#0004"/><g id="hund">${DACKEL}</g>`;
+  $('urteil').textContent='Frido prüft den Parcours …';$('fzu').textContent='Überspringen';$('frido').hidden=false;
+  const dauer=matchMedia('(prefers-reduced-motion:reduce)').matches?0:klemm(gesamt*65,3500,11000);
+  let start=null,i=0,blick=1;cancelAnimationFrame(lauf);
+  const fertig=()=>{
+    cancelAnimationFrame(lauf);$('fzu').textContent='Schließen';
+    $('urteil').innerHTML=maengel.length?`<b>Wuff … noch nicht.</b>${maengel.slice(0,3).map(esc).join('<br>')}<br><span class="leise">Gespeichert ist er trotzdem.</span>`:'<b>🐾 Frido genehmigt!</b>';
+  };
+  const setze=anteil=>{
+    const w=anteil*gesamt;while(i<pts.length-2&&weit[i+1]<w)i++;
+    const p=pts[i],q=pts[i+1],f=klemm((w-weit[i])/((weit[i+1]-weit[i])||1),0,1),x=p.x+(q.x-p.x)*f,y=p.y+(q.y-p.y)*f;
+    if(Math.abs(q.x-p.x)>.08)blick=Math.sign(q.x-p.x);
+    let hoch=0,neig=0;for(const j of spruenge){const u=(w-j.w)/j.r;if(Math.abs(u)<1){hoch=Math.cos(u*Math.PI/2)*j.r;neig=u*22}}
+    const trippel=hoch?0:Math.abs(Math.sin(w*3))*.18;
+    $('schatten').setAttribute('cx',x);$('schatten').setAttribute('cy',y+.9);
+    $('hund').setAttribute('transform',`translate(${x} ${y-hoch-trippel}) scale(${blick*(1+hoch*.12)} ${1+hoch*.12}) rotate(${neig})`);
+  };
+  setze(0);$('fzu').onclick=()=>{if($('fzu').textContent==='Schließen')$('frido').hidden=true;else{setze(1);fertig()}};
+  if(!dauer){setze(1);return fertig()}
+  const bildlauf=t=>{start??=t;const a=Math.min(1,(t-start)/dauer);setze(a);if(a<1)lauf=requestAnimationFrame(bildlauf);else fertig()};
+  lauf=requestAnimationFrame(bildlauf);
+}
+
 // ---------- Export ----------
 async function gib(name,blob){
   if(!dl){melde('Herunterladen geht in dieser Ansicht nicht.');return}
