@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dodos Springstunde</title>
-<meta name="claude:search" content="Parcoursplaner für Springstunden auf einem Reitplatz in wählbarer Größe, von Anfänger bis Grand Prix. Hindernisse setzen oder Parcours vorschlagen lassen, Abstände und Galoppsprünge prüfen, speichern und als A4-Blatt ausgeben. Warm gestaltet in Salbei, Sand und Leder.">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Parcoursplaner für Springstunden auf einem Reitplatz in wählbarer Größe, von Anfänger bis Grand Prix. Hindernisse setzen oder Parcours vorschlagen lassen, Abstände und Galoppsprünge prüfen, speichern und als A4-Blatt ausgeben. Planungshilfe mit Richtwerten. Warm gestaltet in Salbei, Sand und Leder.">
 <style>
-:root{--bg:#f5f4f0;--fl:#fff;--text:#17201a;--leise:#6b756d;--linie:#e7e6e0;--gruen:#2f5d43;--akzent:#b4632f;--weich:#eef1ec;--schatten:0 1px 2px #17201a0a,0 8px 28px #17201a0f;--zug:.22s cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#f5f4f0;--fl:#fff;--text:#17201a;--leise:#56605a;--linie:#e7e6e0;--gruen:#2f5d43;--akzent:#b4632f;--weich:#eef1ec;--schatten:0 1px 2px #17201a0a,0 8px 28px #17201a0f;--zug:.22s cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(1200px 500px at 100% -10%,#e9efe8,transparent),var(--bg);color:var(--text);font:600 15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.005em}
+body{margin:0;background:radial-gradient(1200px 500px at 100% -10%,#e9efe8,transparent),var(--bg);color:var(--text);font:600 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em}
 h1,h3{margin:0;letter-spacing:-.025em;font-weight:800}
 h3{font-size:16px;margin:22px 0 10px}h3:first-child{margin-top:0}
 button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:14px;border:1px solid var(--linie);background:var(--fl);padding:8px 14px;transition:transform var(--zug),background var(--zug),border-color var(--zug),box-shadow var(--zug),color var(--zug)}
@@ -67,6 +66,11 @@ label.f input,label.f select{width:170px;max-width:58%}
 #urteil b{font-size:22px;display:block;color:var(--gruen);letter-spacing:-.02em}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer{max-width:1140px;margin:auto;padding:0 12px 28px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+footer button{background:transparent;border-color:transparent;color:var(--leise);text-decoration:underline}
+dialog{border:0;border-radius:22px;padding:20px;width:min(560px,94vw);max-height:86vh;overflow:auto;color:var(--text);font-weight:500}
+dialog::backdrop{background:#0f1712b3}dialog h2{margin:0 0 10px;font-size:20px}
+#platz g[tabindex]:focus-visible{outline:3px solid var(--gruen)}
 </style>
 </head>
 <body>
@@ -81,18 +85,20 @@ label.f input,label.f select{width:170px;max-width:58%}
 <button id="status"></button>
 <button class="icon" id="leeren" aria-label="Platz leeren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button>
 </div>
-<svg id="platz" viewBox="-2 -2 24 44" role="img" aria-label="Reitplatz von oben"></svg>
+<svg id="platz" viewBox="-2 -2 24 44" role="group" aria-label="Reitplatz von oben. Hindernisse mit Tab wählen, Pfeiltasten verschieben, R dreht, Entf löscht."></svg>
 <div id="auswahl" hidden></div>
 </section>
 <section class="karte" id="seite">
 <nav id="tabs" role="tablist"></nav>
-<div id="inhalt"></div>
+<div id="inhalt" role="tabpanel"></div>
 </section>
 </main>
+<footer><button data-recht="impressum">Impressum</button><button data-recht="datenschutz">Datenschutz</button><button data-recht="hinweise">Nutzungshinweise</button><button data-recht="barriere">Barrierefreiheit</button></footer>
+<dialog id="recht" aria-labelledby="r-titel"><h2 id="r-titel"></h2><div id="r-text"></div><button id="r-zu" autofocus>Schließen</button></dialog>
 <div id="meldung" hidden role="status"></div>
-<div id="bildschau" hidden><button id="zu">Schließen</button><p style="color:#fff">Bild lange drücken oder rechts anklicken, um es zu sichern.</p><img id="bild" alt="Parcoursblatt"></div>
+<div id="bildschau" hidden role="dialog" aria-modal="true" aria-label="Parcoursblatt"><button id="zu">Schließen</button><p style="color:#fff">Bild lange drücken oder rechts anklicken, um es zu sichern.</p><img id="bild" alt="Parcoursblatt"></div>
 
-<div id="frido" hidden role="dialog" aria-label="Frido prüft den Parcours"><svg id="fplatz" viewBox="-2 -2 24 44"></svg><div id="urteil" role="status"></div><button id="fzu">Überspringen</button></div>
+<div id="frido" hidden role="dialog" aria-label="Frido prüft den Parcours"><svg id="fplatz" viewBox="-2 -2 24 44" aria-hidden="true"></svg><div id="urteil" role="status"></div><button id="fzu">Überspringen</button></div>
 
 <script id="kern">
 // ---------- Rechenkern (ohne Oberfläche) ----------
@@ -339,10 +345,10 @@ function aendereNiveau(v){
     for(const o of P.liste)if(['kreuz','steil','oxer','kombi'].includes(o.typ))o.h=o.typ==='kreuz'?Math.min(h,60):h});
   opt.niveau=v;
 }
-function alles(){passeAn();schreib('dodo.entwurf',P);zeichne();auswahl();panel();const nh=pruef().h.length,st=$('status');st.textContent=nh?`${nh} Hinweis${nh>1?'e':''}`:P.liste.some(istSprung)?'✓ Weg frei':'Platz ist leer';st.className=nh?'schlecht':'';$('undo').disabled=!hist.length;$('redo').disabled=!zukunft.length}
+function alles(){passeAn();schreib('dodo.entwurf',P);zeichne();auswahl();panel();const nh=pruef().h.length,st=$('status');st.textContent=nh?`${nh} Hinweis${nh>1?'e':''}`:P.liste.some(istSprung)?'✓ Keine Hinweise':'Platz ist leer';st.className=nh?'schlecht':'';$('undo').disabled=!hist.length;$('redo').disabled=!zukunft.length}
 
 // ---------- Zeichnen (nur SVG-Attribute, damit der Bildexport gleich aussieht) ----------
-const FARBE={gruen:'#2f8f5b',gelb:'#d38b0c',rot:'#e5484d'};
+const FARBE={gruen:'#24744a',gelb:'#8a5a00',rot:'#c4262e'};
 const li=(x1,y1,x2,y2,f,w,x='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
 const tx=(x,y,t,s=.9,f='#2a241d',x2='')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="800" font-family="Nunito Sans,Arial,sans-serif" text-anchor="middle" dominant-baseline="central" fill="${f}" ${x2}>${esc(t)}</text>`;
 function stange(y,w,farbe){return li(-w/2,y,w/2,y,'#fffdf7',.28)+li(-w/2,y,w/2,y,farbe,.28,'stroke-dasharray=".6 .6"')}
@@ -370,7 +376,7 @@ function bild(s){
   if(B===20&&L===60)bahn.push(['V',-1,42],['S',-1,18],['R',B+1,18],['P',B+1,42]);
   for(const [n,x,y] of bahn)g+=`<circle cx="${x}" cy="${y}" r=".75" fill="#eef1ec"/>`+tx(x,y,n,.85,'#3d5a45');
   const e=P.eingang,quer=e.y<=0||e.y>=L;
-  g+=`<g data-eingang="1" style="cursor:grab"><rect x="${e.x-(quer?2.2:1.4)}" y="${e.y-(quer?1.4:2.2)}" width="${quer?4.4:2.8}" height="${quer?2.8:4.4}" fill="transparent"/><rect x="${e.x-(quer?1.5:.5)}" y="${e.y-(quer?.5:1.5)}" width="${quer?3:1}" height="${quer?1:3}" rx=".2" fill="#6f8a6a"/>${tx(e.x,e.y,'Tor',.6,'#fff',quer?'':`transform="rotate(-90 ${e.x} ${e.y})"`)}</g>`;
+  g+=`<g data-eingang="1" style="cursor:grab"><rect x="${e.x-(quer?2.2:1.4)}" y="${e.y-(quer?1.4:2.2)}" width="${quer?4.4:2.8}" height="${quer?2.8:4.4}" fill="transparent"/><rect x="${e.x-(quer?1.5:.5)}" y="${e.y-(quer?.5:1.5)}" width="${quer?3:1}" height="${quer?1:3}" rx=".2" fill="#56705a"/>${tx(e.x,e.y,'Tor',.6,'#fff',quer?'':`transform="rotate(-90 ${e.x} ${e.y})"`)}</g>`;
   st.forEach(x=>{g+=`<polyline points="${x.pts.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join(' ')}" fill="none" stroke="${x.raus>.5||kreuztHindernis(x,P.liste,m)?'#e5484d':'#4f7a5b'}" stroke-width=".22" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`});
   let nr=0;
   P.liste.forEach((o,i)=>{
@@ -392,7 +398,26 @@ function bild(s){
   });
   return g;
 }
-const zeichne=()=>{$('platz').innerHTML=bild(sel)};
+function zeichne(){
+  const p=$('platz'),f=document.activeElement,fq=p.contains(f)&&f!==p?(f.dataset.via!==undefined?`[data-via="${f.dataset.via}"]`:`[data-fokus="${f.dataset.i}"]`):null;
+  p.innerHTML=bild(sel);
+  p.querySelectorAll('g[data-i][transform*="rotate"]').forEach(g=>{const o=P.liste[g.dataset.i];g.dataset.fokus=g.dataset.i;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',`${TYP[o.typ].n}${istSprung(o)?' Nr. '+(P.liste.filter(istSprung).indexOf(o)+1):''}, ${zahl(o.x)} m von links, ${zahl(o.y)} m von oben, Richtung ${o.a} Grad`)});
+  p.querySelectorAll('g[data-via]').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','Wegpunkt, mit Pfeiltasten verschieben')});
+  if(fq)p.querySelector(fq)?.focus({preventScroll:true});
+}
+$('platz').addEventListener('keydown',ev=>{
+  const g=ev.target.closest('g[tabindex]');if(!g||zug)return;
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key],s=ev.shiftKey?1:.25;
+  if(g.dataset.via!==undefined){
+    if(!d)return;ev.preventDefault();const [x,y]=g.getAttribute('transform').match(/-?[\d.]+/g).map(Number),o=P.liste[g.dataset.via];
+    return aendere(()=>{o.via={x:klemm(x+d[0]*s,.8,B-.8),y:klemm(y+d[1]*s,.8,L-.8)}});
+  }
+  const i=+g.dataset.i,o=P.liste[i];
+  if(d){ev.preventDefault();sel=i;aendere(()=>{o.x=klemm(o.x+d[0]*s,1,B-1);o.y=klemm(o.y+d[1]*s,1,L-1)})}
+  else if(ev.key==='r'||ev.key==='R'){sel=i;aendere(()=>{o.a=(o.a+(ev.shiftKey?345:15))%360})}
+  else if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();aendere(()=>{P.liste.splice(i,1);sel=-1})}
+  else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel=i;zeichne();auswahl()}
+});
 
 // ---------- Ziehen ----------
 let zug=null;
@@ -425,11 +450,13 @@ $('platz').addEventListener('pointerup',loslassen);$('platz').addEventListener('
 // ---------- Auswahlleiste ----------
 function auswahl(){
   const e=$('auswahl'),o=P.liste[sel];e.hidden=!o;if(!o)return;
-  const spr=istSprung(o),b=(a,t)=>`<button data-a="${a}">${t}</button>`;
+  const spr=istSprung(o),lab={dl:'Nach links drehen',dr:'Nach rechts drehen',um:'Sprungrichtung umkehren'},b=(a,t)=>`<button data-a="${a}"${lab[a]?` aria-label="${lab[a]}" title="${lab[a]}"`:''}>${t}</button>`;
+  const fa=document.activeElement?.dataset?.a;
   e.innerHTML=`<div class="zeile"><b>${TYP[o.typ].n}${spr?' Nr. '+(P.liste.filter(istSprung).indexOf(o)+1):''}</b>${spr?` · ${o.h} cm`:''}</div><div class="zeile">${b('dl','⟲')}${b('dr','⟳')}${b('um','Richtung')}${spr?b('hm','Höhe −')+b('hp','Höhe +')+b('nm','Nr. früher')+b('np','Nr. später'):''}${o.typ==='reihe'?b('am','Stange −')+b('ap','Stange +'):''}${o.typ==='kombi'?b('gs',o.gs?o.gs+' Galoppspr.':'In-Out'):''}${o.via?b('via','Weg zurücksetzen'):''}${b('x','Löschen')}</div>`;
+  if(fa)e.querySelector(`[data-a="${fa}"]`)?.focus();
 }
 $('auswahl').onclick=ev=>{
-  const a=ev.target.dataset.a,o=P.liste[sel];if(!a||!o)return;
+  const a=ev.target.closest('button')?.dataset.a,o=P.liste[sel];if(!a||!o)return;
   aendere(()=>{
     if(a==='dl')o.a=(o.a+345)%360;if(a==='dr')o.a=(o.a+15)%360;if(a==='um')o.a=(o.a+180)%360;
     if(a==='hm')o.h=Math.max(10,o.h-5);if(a==='hp')o.h=Math.min(160,o.h+5);
@@ -470,19 +497,21 @@ const torLang=s=>s==='unten'||s==='oben'?B:L;
 const torPos=()=>['unten','oben'].includes(torSeite())?P.eingang.x:P.eingang.y;
 function setzeTor(seite,pos){const v=klemm(pos,1.5,torLang(seite)-1.5);aendere(()=>{P.eingang=seite==='unten'?{x:v,y:L}:seite==='oben'?{x:v,y:0}:seite==='links'?{x:0,y:v}:{x:B,y:v}})}
 function panel(){
-  $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${n}</button>`).join('');
+  const a=document.activeElement,fq=a?.closest?.('#tabs,#inhalt')?(a.id?'#'+a.id:a.dataset.t?`[data-t="${a.dataset.t}"]`:a.dataset.neu?`[data-neu="${a.dataset.neu}"]`:null):null;
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}" data-t="${k}">${n}</button>`).join('');
   const {h,mat}=pruef(),warn=h.map(t=>`<div class="warn">${esc(t)}</div>`).join('');let c='';
   if(tab==='bauen')c=`<label class="f">Für<select id="pferd">${opts(PFERDE,P.pferd)}</select></label><label class="f">Niveau<select id="niveau">${opts(NIV,P.niveau)}</select></label><h3>Hindernis hinzufügen</h3><div class="palette">${Object.entries(TYP).map(([k,t])=>`<button data-neu="${k}"><svg viewBox="-2.6 -1.5 5.2 3" aria-hidden="true">${hindernis({typ:k,a:0,w:k==='start'||k==='ziel'?4:3,h:70,anz:3,gs:0},{trab:.8,io:1.6,gs:1})}</svg>${t.n}</button>`).join('')}</div><p class="leise">Ziehen zum Verschieben, ⟳-Griff zum Drehen. Den weißen Punkt auf dem Reitweg ziehen, um die Wendung zu ändern.</p>${warn}`;
   if(tab==='vorschlag')c=`<label class="f">Niveau<select id="o-niveau">${opts(NIV,opt.niveau)}</select></label><label class="f">Für<select id="o-pferd">${opts(PFERDE,opt.pferd)}</select></label>${feld('Anzahl Sprünge','o-anzahl',opt.anzahl,'min="3" max="15" step="1"')}<label class="f">Übungsziel<select id="o-ziel">${opts(ZIELE,opt.ziel)}</select></label><button class="haupt" id="los" style="width:100%">Neuer Vorschlag</button><p class="leise">Danach kannst du alles frei verändern. „Zurück“ holt den alten Parcours wieder.</p>${warn}`;
   if(tab==='abstand'){const z=zeilen();c=(z.length?z.map(x=>`<div class="dist"><span class="ampel" style="background:${FARBE[x.farbe]}"></span><div><b>Sprung ${x.a} → ${x.b}: ${zahl(x.len)} m</b><div class="leise">${esc(x.text)}${x.ideal?' (ideal '+zahl(x.ideal)+' m)':''}</div></div></div>`).join(''):'<p>Setze mindestens zwei Sprünge, dann stehen hier die Abstände.</p>')+`<p class="leise">Richtwerte entlang des Reitwegs. Bitte vor Ort abschreiten und prüfen.</p>${warn}`}
-  if(tab==='speichern')c=`<label class="f">Name<input id="name" value="${esc(P.name)}" maxlength="60"></label><label class="f">Datum<input type="date" id="datum" value="${P.datum}"></label><div class="zeile"><button class="haupt" id="sichern">Speichern</button><button id="kopie">Als Kopie speichern</button></div><h3>Meine Parcours</h3>${gespeichert.length?'<input id="suche" placeholder="Suchen …" style="width:100%">':'<p class="leise">Noch nichts gespeichert.</p>'}<div id="treffer"></div><h3>Teilen und drucken</h3><div class="zeile"><button id="pdf">A4-Blatt (PDF)</button><button id="png">Bild</button><button id="datei">Datei</button><button id="text">Text kopieren</button></div><label class="f">Datei laden<input type="file" id="import" accept=".json,application/json"></label><p class="leise">${db?'Parcours werden online gespeichert.':'Parcours werden nur auf diesem Gerät gespeichert. Zur Sicherheit zusätzlich als Datei ablegen.'}</p>`;
+  if(tab==='speichern')c=`<label class="f">Name<input id="name" value="${esc(P.name)}" maxlength="60"></label><p class="leise">Bitte keine Namen von Reitschülern oder andere persönliche Angaben eintragen.</p><label class="f">Datum<input type="date" id="datum" value="${P.datum}"></label><div class="zeile"><button class="haupt" id="sichern">Speichern</button><button id="kopie">Als Kopie speichern</button></div><h3>Meine Parcours</h3>${gespeichert.length?'<input id="suche" type="search" aria-label="Gespeicherte Parcours suchen" placeholder="Suchen …" style="width:100%">':'<p class="leise">Noch nichts gespeichert.</p>'}<div id="treffer"></div><h3>Teilen und drucken</h3><div class="zeile"><button id="pdf">A4-Blatt (PDF)</button><button id="png">Bild</button><button id="datei">Datei</button><button id="text">Text kopieren</button></div><label class="f">Datei laden<input type="file" id="import" accept=".json,application/json"></label><p class="leise">${db?'Parcours werden online gespeichert. Alle, die Zugriff auf diese App haben, können sie sehen.':'Parcours werden nur auf diesem Gerät gespeichert. Zur Sicherheit zusätzlich als Datei ablegen.'}</p>`;
   if(tab==='werte')c=`<div class="warn">Alle Werte sind Richtwerte. Bitte als Reitlehrerin vor Ort prüfen.</div><h3>Reitplatz</h3><label class="f">Größe<select id="p-wahl">${opts(PLAETZE,PLAETZE[P.platz.b+'x'+P.platz.l]?P.platz.b+'x'+P.platz.l:'eigen')}</select></label>${feld('Breite (m)','p-b',P.platz.b,'min="15" max="60" step="1"')}${feld('Länge (m)','p-l',P.platz.l,'min="20" max="90" step="1"')}<h3>Tor</h3><label class="f">Seite<select id="t-seite">${opts(SEITEN,torSeite())}</select></label><label class="f">Position: <span id="t-wert">${zahl(torPos())} m</span><input type="range" id="t-pos" min="1.5" max="${torLang(torSeite())-1.5}" step="0.5" value="${torPos()}"></label><p class="leise">Du kannst das Tor auch direkt auf dem Platz an eine andere Stelle ziehen.</p><h3>Material</h3><p class="leise">Dieser Parcours braucht ${mat.staender} Ständer · ${mat.stangen} Stangen · ${mat.cavaletti} Cavaletti. Trag hier euren Bestand ein:</p>${feld('Ständer','b-staender',cfg.bestand.staender,'min="0" step="1"')}${feld('Stangen','b-stangen',cfg.bestand.stangen,'min="0" step="1"')}${feld('Cavaletti','b-cavaletti',cfg.bestand.cavaletti,'min="0" step="1"')}<h3>Schwierigkeit</h3><label class="f">Klasse<select id="niveau">${opts(NIV,P.niveau)}</select></label><p class="leise">Beim Wechsel werden die Sprunghöhen angepasst.</p>${Object.entries(PFERDE).map(([k,n])=>`<h3>${n}</h3>${feld('Galoppsprung (m)',`m-${k}-gs`,cfg.mass[k].gs)}${feld('In-Out (m)',`m-${k}-io`,cfg.mass[k].io)}${feld('Trab-Cavaletti (m)',`m-${k}-trab`,cfg.mass[k].trab)}`).join('')}<h3>Höchste Höhe beim Pferd (cm)</h3>${Object.entries(NIV).map(([k,n])=>feld(n,'h-'+k,cfg.max[k],'step="5"')).join('')}<h3>Wendungen</h3>${feld('Kleinster Radius (m)','radius',cfg.radius,'min="4" max="10" step="0.5"')}<button id="std">Startwerte wiederherstellen</button>`;
   $('inhalt').innerHTML=c;
   if(tab==='speichern')treffer('');
+  if(fq)document.querySelector(fq)?.focus({preventScroll:true});
 }
 function treffer(q){
   const e=$('treffer');if(!e)return;
-  e.innerHTML=[...gespeichert].sort((a,b)=>b.datum.localeCompare(a.datum)).filter(p=>(p.name+p.datum).toLowerCase().includes(q.toLowerCase())).map(p=>`<div class="dist"><div style="flex:1"><b>${esc(p.name)}</b><div class="leise">${p.datum.split('-').reverse().join('.')} · ${p.liste.filter(istSprung).length} Sprünge</div></div><button data-oeffne="${p.id}">Öffnen</button><button data-weg="${p.id}" class="icon" aria-label="Löschen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div>`).join('');
+  e.innerHTML=[...gespeichert].sort((a,b)=>b.datum.localeCompare(a.datum)).filter(p=>(p.name+p.datum).toLowerCase().includes(q.toLowerCase())).map(p=>`<div class="dist"><div style="flex:1"><b>${esc(p.name)}</b><div class="leise">${p.datum.split('-').reverse().join('.')} · ${p.liste.filter(istSprung).length} Sprünge</div></div><button data-oeffne="${p.id}" aria-label="${esc(p.name)} öffnen">Öffnen</button><button data-weg="${p.id}" class="icon" aria-label="${esc(p.name)} löschen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div>`).join('');
 }
 function setzeCfg(){schreib('dodo.cfg',cfg);db?.doc('config/main').set(cfg).catch(()=>melde('Einstellung nur auf diesem Gerät gespeichert.'))}
 async function sichern(p){
@@ -522,12 +551,12 @@ function frido(){
   });
   const rot=zeilen().filter(z=>z.farbe==='rot'),maengel=[...h,...rot.map(z=>`Sprung ${z.a} → ${z.b}: Abstand passt nicht (${zahl(z.len)} m).`)];
   $('fplatz').innerHTML=bild(-1)+`<ellipse id="schatten" rx="1.6" ry=".35" fill="#0004"/><g id="hund">${DACKEL}</g>`;
-  $('urteil').textContent='Frido prüft den Parcours …';$('fzu').textContent='Überspringen';$('frido').hidden=false;
+  $('urteil').textContent='Frido prüft den Parcours …';$('fzu').textContent='Überspringen';$('frido').hidden=false;$('fzu').focus();
   const dauer=matchMedia('(prefers-reduced-motion:reduce)').matches?0:klemm(gesamt*65,3500,14000);
   let start=null,i=0,blick=1;cancelAnimationFrame(lauf);
   const fertig=()=>{
     cancelAnimationFrame(lauf);$('fzu').textContent='Schließen';
-    $('urteil').innerHTML=maengel.length?`<b>Wuff … noch nicht.</b>${maengel.slice(0,3).map(esc).join('<br>')}<br><span class="leise">Gespeichert ist er trotzdem.</span>`:'<b>Frido genehmigt! 🐾</b>';
+    $('urteil').innerHTML=maengel.length?`<b>Wuff … noch nicht.</b>${maengel.slice(0,3).map(esc).join('<br>')}<br><span class="leise">Gespeichert ist er trotzdem.</span>`:'<b>Frido genehmigt! 🐾</b><span class="leise">Nur eine Spielerei, kein Sicherheitscheck. Bitte vor Ort prüfen.</span>';
   };
   const setze=anteil=>{
     const w=anteil*gesamt;while(i<pts.length-2&&weit[i+1]<w)i++;
@@ -564,9 +593,50 @@ async function blatt(){
   g.fillStyle='#6b5f4f';g.font='20px Arial';g.fillText('Abstände sind Richtwerte – vor dem Reiten abschreiten und prüfen.',60,1725);
   return c;
 }
+// Kleines A4-PDF aus dem Blattbild, ohne fremde Bibliothek
+function pdfAus(c){
+  const jpg=Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),z=>z.charCodeAt(0));
+  const enc=new TextEncoder(),teile=[],pos=[];let n=0;
+  const plus=x=>{const b=typeof x==='string'?enc.encode(x):x;teile.push(b);n+=b.length};
+  const obj=(nr,kopf,daten)=>{pos[nr]=n;plus(`${nr} 0 obj\n${kopf}\n`);if(daten){plus('stream\n');plus(daten);plus('\nendstream\n')}plus('endobj\n')};
+  const inhalt='q 595 0 0 842 0 0 cm /B Do Q';
+  plus('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</B 4 0 R>>>>/Contents 5 0 R>>');
+  obj(4,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
+  obj(5,`<</Length ${inhalt.length}>>`,inhalt);
+  const x=n;plus('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(pos[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(teile,{type:'application/pdf'});
+}
 const blobVon=c=>new Promise(r=>c.toBlob(r,'image/png'));
-function zeigeBild(c){$('bild').src=c.toDataURL('image/png');$('bildschau').hidden=false}
+function zeigeBild(c){$('bild').src=c.toDataURL('image/png');$('bildschau').hidden=false;$('zu').focus()}
 $('zu').onclick=()=>$('bildschau').hidden=true;
+
+// ---------- Rechtliches ----------
+// VOR DEM TEILEN AUSFÜLLEN
+const BETREIBER={name:'',strasse:'',ort:'',email:''};
+const bw=k=>BETREIBER[k]?esc(BETREIBER[k]):`<mark>[${{name:'Vor- und Nachname',strasse:'Straße und Hausnummer',ort:'PLZ und Ort',email:'E-Mail-Adresse'}[k]} eintragen]</mark>`;
+const anschrift=()=>`<p>${bw('name')}<br>${bw('strasse')}<br>${bw('ort')}<br>E-Mail: ${bw('email')}</p>`;
+const RECHT={
+impressum:['Impressum',()=>`<p>Angaben nach § 5 DDG</p>${anschrift()}`],
+datenschutz:['Datenschutz',()=>`<h3>Verantwortlich</h3>${anschrift()}
+<h3>Auf deinem Gerät</h3><p>Die App speichert im lokalen Speicher des Browsers den aktuellen Entwurf, deine Parcours und deine Einstellungen. Das ist für die von dir gewünschte Funktion nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Werbe- oder Analyse-Cookies, kein Tracking und keine fremden Schriften oder Skripte.</p>
+<h3>Online-Speicher</h3><p>Läuft die App als Artefakt auf claude.ai, werden gespeicherte Parcours (Name, Datum, Hindernisse) und Einstellungen zusätzlich in einer Datenbank dieser Plattform abgelegt. Alle, die Zugriff auf die App haben, können sie sehen und je nach Berechtigung ändern oder löschen. Anbieter der Plattform ist Anthropic; dabei können Daten, auch Zugriffsdaten, in den USA verarbeitet werden. Näheres: anthropic.com/legal/privacy</p>
+<h3>Zweck, Rechtsgrundlage, Dauer</h3><p>Zweck ist das Planen und Teilen von Parcours. Soweit personenbezogene Daten anfallen, ist die Grundlage das berechtigte Interesse am Betrieb der App (Art. 6 Abs. 1 lit. f DSGVO). Die Daten bleiben, bis du sie löschst.</p>
+<h3>Deine Rechte</h3><p>Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie Beschwerde bei einer Datenschutzaufsichtsbehörde.</p>
+<button id="alles-weg">Daten auf diesem Gerät löschen</button><p class="leise">Online gespeicherte Parcours löschst du einzeln unter „Speichern“.</p>`],
+hinweise:['Nutzungshinweise',()=>`<p>Dodos Springstunde ist eine Planungshilfe. Höhen, Abstände, Galoppsprünge, Materialprüfung und Warnungen sind Richtwerte und können unvollständig oder falsch sein. „Keine Hinweise“ und Fridos Urteil bedeuten nicht, dass ein Parcours sicher ist.</p><p>Bitte jeden Parcours vor dem Reiten von einer fachkundigen Person vor Ort abschreiten und prüfen lassen, passend zu Pferd, Reiter, Boden und Material.</p>`],
+barriere:['Barrierefreiheit',()=>`<p>Die App lässt sich mit der Tastatur bedienen: Tab wählt Elemente, Pfeiltasten verschieben Hindernisse (mit Umschalt in 1-m-Schritten), R dreht, Entf löscht.</p><p>Der Parcoursplan ist eine Zeichnung. Mit Screenreader ist er nur eingeschränkt nutzbar; Abstände stehen als Text unter „Abstände“. Die Barrierefreiheit wurde nicht förmlich geprüft. Probleme bitte an ${bw('email')} melden.</p>`]};
+document.querySelector('footer').onclick=e=>{const k=e.target.dataset.recht;if(!k)return;$('r-titel').textContent=RECHT[k][0];$('r-text').innerHTML=RECHT[k][1]();$('recht').showModal()};
+$('r-zu').onclick=()=>$('recht').close();
+$('r-text').onclick=e=>{const t=e.target.closest('#alles-weg');if(!t)return;
+  if(!t.dataset.sicher){t.dataset.sicher=1;t.textContent='Wirklich alles löschen?';return}
+  P=sauber(null);cfg=mischCfg(null);if(!db)gespeichert=[];hist=[];zukunft=[];sel=-1;alles();
+  for(const k of ['dodo.entwurf','dodo.cfg','dodo.liste'])try{localStorage.removeItem(k)}catch{}
+  t.textContent='Gelöscht';t.disabled=true};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('bildschau').hidden)$('bildschau').hidden=true;else if(!$('frido').hidden){cancelAnimationFrame(lauf);$('frido').hidden=true}});
+$('tabs').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;const k=Object.keys(TABS),n=k[(k.indexOf(tab)+d+k.length)%k.length];$('tabs').querySelector(`[data-t="${n}"]`).click();$('tabs').querySelector(`[data-t="${n}"]`).focus()});
 
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;const c=$('inhalt');c.classList.remove('neu');void c.offsetWidth;c.classList.add('neu');if(t==='vorschlag'&&!P.liste.length){opt.pferd=P.pferd;opt.niveau=P.niveau}panel()}};
 $('inhalt').addEventListener('input',e=>{if(e.target.id==='suche')treffer(e.target.value);if(e.target.id==='t-pos')$('t-wert').textContent=zahl(+e.target.value)+' m'});
@@ -613,15 +683,15 @@ $('inhalt').addEventListener('click',async e=>{
   if(t.id==='sichern')sichern(P);
   if(t.id==='kopie'){merke();P.id=neuId();P.name=(P.name+' (Kopie)').slice(0,60);sichern(P)}
   if(d.oeffne){const p=gespeichert.find(x=>x.id===d.oeffne);if(p){aendere(()=>{P=structuredClone(p);sel=-1});melde('Geöffnet: '+p.name)}}
-  if(d.weg){if(!t.dataset.sicher){t.dataset.sicher=1;t.textContent='Wirklich?';return}
+  if(d.weg){if(!t.dataset.sicher){t.dataset.sicher=1;t.textContent='Wirklich?';t.setAttribute('aria-label','Wirklich löschen?');return}
     gespeichert=gespeichert.filter(x=>x.id!==d.weg);schreib('dodo.liste',gespeichert);try{await db?.doc('parcours/'+d.weg).delete()}catch{melde('Online-Löschen ging nicht.')}panel()}
   if(t.id==='std'){cfg=mischCfg({bestand:cfg.bestand});setzeCfg();alles()}
   if(t.id==='datei')gib(dateiname()+'.json',new Blob([JSON.stringify(P)],{type:'application/json'}));
   if(t.id==='png'){const c=await blatt();dl?gib(dateiname()+'.png',await blobVon(c)):zeigeBild(c)}
   if(t.id==='pdf'){const c=await blatt();
-    if(dl&&window.jspdf){const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});doc.addImage(c.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');gib(dateiname()+'.pdf',doc.output('blob'))}
+    if(dl)gib(dateiname()+'.pdf',pdfAus(c))
     else zeigeBild(c)}
-  if(t.id==='text'){const s=P.liste.filter(istSprung);const txt=`Dodos Springstunde – ${P.name} (${P.datum.split('-').reverse().join('.')})\n`+s.map((o,i)=>`${i+1}. ${TYP[o.typ].n}, ${o.h} cm`).join('\n')+'\n'+zeilen().map(x=>`${x.a}→${x.b}: ${zahl(x.len)} m`).join('\n');
+  if(t.id==='text'){const s=P.liste.filter(istSprung);const txt=`Dodos Springstunde – ${P.name} (${P.datum.split('-').reverse().join('.')})\n`+s.map((o,i)=>`${i+1}. ${TYP[o.typ].n}, ${o.h} cm`).join('\n')+'\n'+zeilen().map(x=>`${x.a}→${x.b}: ${zahl(x.len)} m`).join('\n')+'\nAbstände sind Richtwerte – vor dem Reiten abschreiten und prüfen.';
     try{await navigator.clipboard.writeText(txt);melde('Kopiert.')}catch{melde('Kopieren ging nicht.')}}
 });
 alles();
@@ -642,6 +712,5 @@ alles();
   if(!zug)alles();
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>
